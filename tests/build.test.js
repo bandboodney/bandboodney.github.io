@@ -33,39 +33,62 @@ test("all language pages are generated at preserved URLs", () => {
   }
 });
 
-test("RU homepage renders the between-gigs state (no upcoming event)", () => {
+test("RU homepage announces the upcoming 22 January 2027 concert", () => {
   const html = read("index.html");
   assert.match(html, /<html lang="ru">/);
-  assert.match(html, /Band Boodney/);
-  assert.match(html, /Кавер-группа из Мюнхена/);
-  assert.match(html, /Следующий концерт — скоро/);
-  assert.match(html, /boodney-logo\.jpg/);
-  // the order form is reused as a news-subscription form between gigs
-  assert.match(html, /data-open-order[^>]*>Подписаться на новости</);
-  assert.match(html, /id="orderModal"/);
-  assert.match(html, /Подписка на новости/); // modal title
-  assert.match(html, /window\.OrderI18n\.success = "Спасибо! Мы напишем/);
-  // subscribe form drops the ticket-count field (hidden tickets=1 instead)
-  assert.doesNotMatch(html, /name="tickets"[^>]*type="number"|type="number"[^>]*name="tickets"/);
-  assert.match(html, /<input type="hidden" name="tickets" value="1"/);
-  // no stale event content: no price/venue announcement
-  assert.doesNotMatch(html, /Kulturzentrum Gorod/);
-  assert.doesNotMatch(html, /class="price"/);
+  assert.match(html, /<title>Band Boodney - 22 января 2027, München<\/title>/);
+  assert.match(html, /<h1>22 января<br \/><span class="year">2027<\/span><\/h1>/);
+  assert.match(html, /Площадка/);
+  assert.match(html, /Kulturzentrum Gorod - GIK e\.V\./);
+  assert.match(html, /Arnulfstraße 197, 80634 München/);
+  assert.match(html, /Начало в 20:00/);
+  // the band announces only the start time — no doors-open line
+  assert.doesNotMatch(html, /Открытие дверей/);
+  assert.match(html, /<div class="price">25&thinsp;€<\/div>/);
+  // real ticket-order flow (not the between-gigs subscribe form)
+  assert.match(html, /data-open-order>Заказать билеты</);
+  assert.match(html, /<input type="number" name="tickets"/);
+  assert.match(html, /mailto:bandboodney@gmail\.com/);
+  assert.doesNotMatch(html, /Подписаться на новости|Следующий концерт — скоро/);
+});
+
+test("event without its own poster shows the band logo as the hero image", () => {
+  const html = read("index.html");
+  assert.match(html, /<img class="poster" src="\/assets\/img\/boodney-logo\.jpg" alt="Логотип группы Boodney" \/>/);
+  assert.match(html, /property="og:image" content="https:\/\/boodney\.band\/assets\/img\/boodney-logo\.jpg"/);
+});
+
+test("the hero image each language page references exists in the build", () => {
+  for (const f of ["index.html", "en.html", "de.html", "uk.html"]) {
+    const m = read(f).match(/<img class="poster" src="\/([^"]+)"/);
+    assert.ok(m, f + " has a hero image");
+    assert.ok(fs.existsSync(path.join(SITE, m[1])), `${f}: ${m[1]} missing from _site`);
+  }
 });
 
 test("EN and DE pages render their own language", () => {
-  assert.match(read("en.html"), /<html lang="en">/);
-  assert.match(read("en.html"), /Cover band from Munich/);
-  assert.match(read("de.html"), /<html lang="de">/);
-  assert.match(read("de.html"), /Coverband aus München/);
-  assert.match(read("de.html"), /Nächstes Konzert — bald/);
+  const en = read("en.html");
+  assert.match(en, /<html lang="en">/);
+  assert.match(en, /<title>Band Boodney - January 22 2027, München<\/title>/);
+  assert.match(en, /Starts at 20:00/);
+  assert.match(en, /Order tickets/);
+  assert.doesNotMatch(en, /Doors open/);
+  const de = read("de.html");
+  assert.match(de, /<html lang="de">/);
+  assert.match(de, /<title>Band Boodney - 22\. Januar 2027, München<\/title>/);
+  assert.match(de, /Veranstaltungsort/);
+  assert.match(de, /Beginn um 20:00/);
+  assert.doesNotMatch(de, /Einlass/);
 });
 
-test("UK page renders Ukrainian labels", () => {
+test("UK page renders Ukrainian labels and localized date", () => {
   const html = read("uk.html");
   assert.match(html, /<html lang="uk">/);
-  assert.match(html, /Кавер-гурт із Мюнхена/);
-  assert.match(html, /Наступний концерт — незабаром/);
+  assert.match(html, /<title>Band Boodney - 22 січня 2027, München<\/title>/);
+  assert.match(html, /Локація/);
+  assert.match(html, /Замовити квитки/);
+  assert.match(html, /Початок о 20:00/);
+  assert.doesNotMatch(html, /Відкриття дверей/);
   assert.match(html, /window\.OrderLang = 'uk'/);
 });
 
@@ -177,25 +200,27 @@ test("no generated page links to index.html (only the clean canonical / )", () =
   assert.deepStrictEqual(offenders, [], "links to index.html found:\n" + offenders.join("\n"));
 });
 
-test("between gigs, each language page embeds MusicGroup (not MusicEvent) JSON-LD", () => {
+test("each language page embeds valid MusicEvent JSON-LD for the upcoming show", () => {
   const cases = [
-    ["index.html", "https://boodney.band/"],
-    ["en.html", "https://boodney.band/en.html"],
-    ["de.html", "https://boodney.band/de.html"],
-    ["uk.html", "https://boodney.band/uk.html"],
+    ["index.html", "ru", "https://boodney.band/"],
+    ["en.html", "en", "https://boodney.band/en.html"],
+    ["de.html", "de", "https://boodney.band/de.html"],
+    ["uk.html", "uk", "https://boodney.band/uk.html"],
   ];
-  for (const [file, url] of cases) {
+  for (const [file, code, url] of cases) {
     const m = read(file).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(m, file + " has a JSON-LD block");
     const ld = JSON.parse(m[1]); // throws if malformed
-    assert.strictEqual(ld["@type"], "MusicGroup", file + " @type");
-    assert.strictEqual(ld.name, "Boodney", file + " name");
+    assert.strictEqual(ld["@type"], "MusicEvent", file + " @type");
     assert.strictEqual(ld.url, url, file + " url is canonical");
-    assert.deepStrictEqual(
-      ld.sameAs,
-      ["https://www.instagram.com/boodney_official/", "https://www.tiktok.com/@boodney_official"],
-      file + " sameAs"
-    );
+    assert.strictEqual(ld.inLanguage, code, file + " inLanguage");
+    // January is CET (+01:00), not CEST — exercises the DST-aware offset
+    assert.strictEqual(ld.startDate, "2027-01-22T20:00:00+01:00", file + " startDate");
+    assert.ok(!("doorTime" in ld), file + " no doorTime when doorsOpen is unset");
+    assert.strictEqual(ld.location.name, "Kulturzentrum Gorod - GIK e.V.", file + " venue");
+    assert.strictEqual(ld.location.address.addressLocality, "München", file + " locality");
+    assert.strictEqual(ld.offers.price, "25", file + " price");
+    assert.strictEqual(ld.offers.priceCurrency, "EUR", file + " currency");
     assert.deepStrictEqual(ld.image, ["https://boodney.band/assets/img/boodney-logo.jpg"], file + " image");
   }
 });

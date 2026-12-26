@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Scaffold the next concert: creates src/_data/events/YYYY-MM-DD.json
-// prefilled from the most recent existing event (venue, times, price,
+// prefilled from the most recent existing event (venue, start time, price,
 // repertoire). Usage:
 //
 //   npm run new-event -- 2026-09-12
@@ -54,8 +54,9 @@ function scaffoldEvent(dateStr, { eventsDir = DEFAULT_DIR, today } = {}) {
       city: "München",
       country: "DE",
     },
-    doorsOpen: base.doorsOpen || "19:00",
-    startTime: base.startTime || "19:30",
+    // no `doorsOpen` — the band announces only the start time (the template
+    // still shows a doors line if one is added to the file by hand)
+    startTime: base.startTime || "20:00",
     price: base.price || "20",
     poster: `poster-${dateStr}.jpg`,
     repertoire: base.repertoire || [],
@@ -75,7 +76,8 @@ if (require.main === module) {
     console.log(`Created ${rel}${copiedFrom ? ` (prefilled from ${copiedFrom})` : ""}`);
     console.log("\nNext steps:");
     console.log(`  1. Add the poster image: src/assets/img/poster-${process.argv[2]}.jpg`);
-    console.log(`  2. Review venue / times / price / repertoire in ${rel}`);
+    console.log(`     (or delete "poster" from ${rel} to show the band logo instead)`);
+    console.log(`  2. Review venue / start time / price / repertoire in ${rel}`);
     console.log("  3. npm test   # build + verify, then commit and open a PR");
   } catch (err) {
     console.error(`new-event: ${err.message}`);

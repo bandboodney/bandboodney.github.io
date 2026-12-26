@@ -14,10 +14,13 @@ and deployed to GitHub Pages.
 
 1. Run `npm run new-event -- YYYY-MM-DD` — it scaffolds
    `src/_data/events/YYYY-MM-DD.json` prefilled from the most recent event
-   (venue, times, price, repertoire) and prints the remaining steps. Or add
+   (venue, start time, price, repertoire) and prints the remaining steps. Or add
    the file by hand:
-   - **Upcoming:** include `venue`, `doorsOpen`, `startTime`, `price`, `poster`,
+   - **Upcoming:** include `venue`, `startTime`, `price`, `poster`,
      `repertoire`. **Do not** include `setlist` — it stays a surprise.
+     `poster` is optional: leave it out to show the band logo instead.
+     `doorsOpen` is optional and not used by default; if set, the page adds
+     a doors line and the JSON-LD a `doorTime`.
    - **Past:** after the gig, add a `setlist`. The most recent past event's setlist
      auto-appears in the "last time" modal.
 2. Drop the poster image in `src/assets/img/` and reference its filename in `poster`.

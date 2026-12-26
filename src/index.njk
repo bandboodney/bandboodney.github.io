@@ -12,9 +12,9 @@ layout: layouts/base.njk
 
 <main>
   <div class="poster-wrap">
-    {% if event %}
+    {% if event and event.poster %}
     <img class="poster" src="/assets/img/{{ event.poster }}" alt="{{ t.posterAlt }} {{ site.name }} — {{ event.dayMonth[lang.code] }} {{ event.year }}" />
-    {% else %}
+    {% else %}{# between gigs, or an event announced without its own poster #}
     <img class="poster" src="/assets/img/boodney-logo.jpg" alt="{{ t.logoAlt }}" />
     {% endif %}
   </div>
@@ -44,7 +44,7 @@ layout: layouts/base.njk
       <dt>{{ t.time }}</dt>
       <dd>
         {{ t.startsAt }} {{ event.startTime }}
-        <span class="sub">{{ t.doorsOpen }} {{ event.doorsOpen }}</span>
+        {% if event.doorsOpen %}<span class="sub">{{ t.doorsOpen }} {{ event.doorsOpen }}</span>{% endif %}
       </dd>
 
       <dt>{{ t.repertoire }}</dt>

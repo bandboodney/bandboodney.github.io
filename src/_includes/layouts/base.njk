@@ -9,7 +9,7 @@
 {% if event %}
 {% set pageTitle = site.name + " - " + event.dayMonth[lang.code] + " " + (event.year | string) + ", München" %}
 {% set metaDesc = t.metaDescription %}
-{% set ogImage = site.url + "/assets/img/" + event.poster %}
+{% set ogImage = site.url + "/assets/img/" + (event.poster or "boodney-logo.jpg") %}
 {% else %}
 {% set pageTitle = site.name + " — " + t.tagline %}
 {% set metaDesc = t.genericDescription %}
