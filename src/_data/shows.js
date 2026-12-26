@@ -25,8 +25,10 @@ function berlinOffset(dateStr) {
 }
 
 // Combine a YYYY-MM-DD date and HH:MM local time into a TZ-qualified ISO string.
+// Returns undefined (not null) when the time is unset, so the JSON-LD `dump`
+// drops the key entirely, e.g. no "doorTime" for an event without `doorsOpen`.
 function localDateTime(dateStr, hhmm) {
-  if (!hhmm) return null;
+  if (!hhmm) return undefined;
   return `${dateStr}T${hhmm}:00${berlinOffset(dateStr)}`;
 }
 

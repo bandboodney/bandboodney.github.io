@@ -38,6 +38,8 @@ test("scaffolds a future event prefilled from the latest one", () => {
   assert.strictEqual(onDisk.venue.name, "Kulturzentrum Gorod - GIK e.V.", "venue copied");
   assert.deepStrictEqual(onDisk.repertoire, ["Nirvana", "Кино"], "repertoire copied");
   assert.strictEqual(onDisk.setlist, undefined, "setlist NOT copied — stays a surprise");
+  assert.strictEqual(onDisk.startTime, "19:30", "start time copied");
+  assert.strictEqual(onDisk.doorsOpen, undefined, "doorsOpen NOT copied — only the start time is announced");
 });
 
 test("rejects malformed, impossible, and past dates", () => {

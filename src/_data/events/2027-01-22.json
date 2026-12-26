@@ -1,0 +1,26 @@
+{
+  "date": "2027-01-22",
+  "venue": {
+    "name": "Kulturzentrum Gorod - GIK e.V.",
+    "address": "Arnulfstraße 197, 80634 München",
+    "street": "Arnulfstraße 197",
+    "postalCode": "80634",
+    "city": "München",
+    "country": "DE"
+  },
+  "startTime": "20:00",
+  "price": "25",
+  "repertoire": [
+    "Imagine Dragons",
+    "Мумий Тролль",
+    "Земфира",
+    "Король и Шут",
+    "Sia",
+    "Luis Fonsi",
+    "Кино",
+    "Nirvana",
+    "Limp Bizkit",
+    "Måneskin",
+    "Моя Мишель"
+  ]
+}
